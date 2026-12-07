@@ -1,0 +1,25 @@
+{
+  "name": "LIAR CLUB",
+  "short_name": "LIAR CLUB",
+  "description": "친구들과 함께 즐기는 라이어 게임",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17152b",
+  "theme_color": "#17152b",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
