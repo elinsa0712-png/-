@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIAR CLUB</title>
+
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: #f7f5ff;
+    background: linear-gradient(145deg, #17152b, #292344, #17152b);
+}
+
+button { font-family: inherit; cursor: pointer; border: none; }
+
+.app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 35px 22px;
+}
+
+.logo {
+    text-align: center;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: #c9b8ff;
+    margin-bottom: 45px;
+}
+
+.page { display: none; animation: appear 0.25s ease; }
+.page.active { display: block; }
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 { font-size: 26px; margin-bottom: 10px; }
+
+.description {
+    color: #aaa5c4;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.panel {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 22px;
+    padding: 24px;
+    margin-bottom: 18px;
+}
+
+.setting-title {
+    font-size: 15px;
+    color: #c9c3df;
+    margin-bottom: 18px;
+}
+
+.counter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.counter button {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: #393253;
+    color: white;
+    font-size: 23px;
+}
+
+.counter-number { font-size: 28px; font-weight: bold; }
+
+.primary-btn {
+    width: 100%;
+    padding: 17px;
+    border-radius: 15px;
+    background: #a88be8;
+    color: #211936;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.primary-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.secondary-btn {
+    width: 100%;
+    padding: 15px;
+    border-radius: 15px;
+    background: #393253;
+    color: white;
+    font-size: 15px;
+    margin-top: 10px;
+}
+
+.topic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.topic-card {
+    padding: 24px 10px;
+    border-radius: 17px;
+    background: #302b49;
+    color: #eeeaff;
+    font-size: 17px;
+    border: 2px solid transparent;
+}
+
+.topic-card.selected {
+    border-color: #b69af6;
+    background: #443762;
+    color: #d9caff;
+}
+
+.version-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.version-card {
+    padding: 20px 8px;
+    border-radius: 17px;
+    background: #302b49;
+    color: #eeeaff;
+    font-size: 16px;
+    border: 2px solid transparent;
+}
+
+.version-card.selected {
+    border-color: #b69af6;
+    background: #443762;
+    color: #d9caff;
+}
+
+.reveal-card {
+    margin-top: 30px;
+    min-height: 230px;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #443765, #302746);
+    border: 1px solid #8f75c4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 25px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.reveal-card:active {
+    background: linear-gradient(145deg, #55447c, #3a2d54);
+}
+
+.reveal-instruction {
+    font-size: 15px;
+    color: #d2c5f2;
+    line-height: 1.7;
+}
+
+.reveal-content { display: none; }
+.reveal-content.visible { display: block; }
+
+.reveal-role {
+    font-size: 17px;
+    color: #d0c2f3;
+    margin-bottom: 15px;
+}
+
+.reveal-word { font-size: 34px; font-weight: bold; }
+
+.notice {
+    text-align: center;
+    color: #aaa5c4;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 18px;
+}
+
+.choice-list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(70px, auto));
+    gap: 8px;
+    margin-top: 25px;
+}
+
+.choice-btn {
+    min-width: 0;
+    min-height: 70px;
+    padding: 8px 3px;
+    background: #302b49;
+    color: white;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    border: 2px solid transparent;
+}
+
+.choice-btn:active { background: #51416e; }
+
+@media (min-width: 600px) {
+    .app:has(#guessPage.active) {
+        max-width: 1100px;
+        padding: 35px;
+    }
+
+    #guessPage h1 { font-size: 34px; }
+    #guessPage .description { font-size: 18px; }
+
+    .choice-list {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-rows: repeat(8, minmax(116px, auto));
+        gap: 14px;
+        margin-top: 35px;
+    }
+
+    .choice-btn {
+        min-height: 116px;
+        padding: 14px 8px;
+        border-radius: 18px;
+        font-size: 21px;
+    }
+}
+
+.result-word {
+    font-size: 35px;
+    font-weight: bold;
+    text-align: center;
+    color: #d2c0ff;
+    margin: 25px 0 35px;
+}
+
+.result-message {
+    text-align: center;
+    font-size: 19px;
+    font-weight: bold;
+    margin: 35px 0 15px;
+    line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<div class="logo">LIAR CLUB</div>
+
+<section id="setupPage" class="page active">
+    <h1>게임 설정</h1>
+    <p class="description">인원수를 설정해 주세요.</p>
+
+    <div class="panel">
+        <div class="setting-title">버전 선택</div>
+        <div class="version-grid">
+            <button class="version-card selected" id="liarVersionBtn"
+                    onclick="selectVersion('liar')">라이어 버전</button>
+            <button class="version-card" id="spyVersionBtn"
+                    onclick="selectVersion('spy')">스파이 버전</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="setting-title">플레이어 수</div>
+        <div class="counter">
+            <button onclick="changePlayers(-1)">−</button>
+            <span class="counter-number" id="playerCount">6</span>
+            <button onclick="changePlayers(1)">+</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="setting-title">라이어 수</div>
+        <div class="counter">
+            <button onclick="changeLiars(-1)">−</button>
+            <span class="counter-number" id="liarCount">1</span>
+            <button onclick="changeLiars(1)">+</button>
+        </div>
+    </div>
+
+    <button class="primary-btn" onclick="goToTopics()">다음</button>
+</section>
+
+<section id="topicPage" class="page">
+    <h1>주제 선택</h1>
+    <p class="description">이번 게임의 주제를 선택해 주세요.</p>
+    <div class="topic-grid" id="topicGrid"></div>
+    <button class="primary-btn" onclick="startGame()">게임 시작</button>
+    <button class="secondary-btn" onclick="showPage('setupPage')">이전</button>
+</section>
+
+<section id="wordPage" class="page">
+    <h1>제시어 확인</h1>
+    <p class="description">자신의 차례에 카드를 눌러 확인하세요.</p>
+
+    <div class="panel">
+        <div class="setting-title">확인할 플레이어</div>
+        <div class="counter-number" id="currentPlayerText">1번 플레이어</div>
+    </div>
+
+    <div class="reveal-card" onclick="revealWord()">
+        <div class="reveal-instruction" id="revealInstruction">
+            카드를 눌러<br>제시어를 확인하세요.
+        </div>
+        <div class="reveal-content" id="revealContent">
+            <div class="reveal-role" id="revealRole"></div>
+            <div class="reveal-word" id="revealWord"></div>
+        </div>
+    </div>
+
+    <p class="notice">
+        제시어를 확인한 뒤<br>
+        다른 사람에게 휴대폰을 넘겨주세요.
+    </p>
+
+    <button class="primary-btn" id="nextPlayerBtn"
+            onclick="nextPlayer()" disabled>확인 완료</button>
+</section>
+
+<section id="allDonePage" class="page">
+    <h1>모두 확인했나요?</h1>
+    <p class="description">모든 플레이어가 제시어를 확인했습니다.</p>
+    <div class="panel">
+        <p class="notice">이제 서로 대화하며 라이어를 찾아보세요.</p>
+    </div>
+    <button class="primary-btn" onclick="showPage('votePage')">다음</button>
+</section>
+
+<section id="votePage" class="page">
+    <h1>라이어를 찾았나요?</h1>
+    <p class="description">게임 결과를 선택해 주세요.</p>
+    <button class="primary-btn" onclick="foundLiar()">라이어를 찾았습니다</button>
+    <button class="secondary-btn" onclick="notFoundLiar()">찾지 못했습니다</button>
+</section>
+
+<section id="guessPage" class="page">
+    <h1>제시어를 맞혀보세요</h1>
+    <p class="description">라이어가 제시어를 맞힐 수 있을까요?</p>
+    <div class="choice-list" id="choiceList"></div>
+</section>
+
+<section id="resultPage" class="page">
+    <h1 id="resultTitle">게임 결과</h1>
+    <p class="description" id="resultDescription"></p>
+    <div class="result-message" id="resultMessage"></div>
+    <div class="result-word" id="resultWord"></div>
+    <button class="primary-btn" onclick="newGame()">새 게임하기</button>
+</section>
+
+</div>
+
+<script>
+const topics = {
+"음식": [
+"피자","햄버거","김밥","떡볶이","라면","초밥","치킨","돈가스","파스타","냉면",
+"삼겹살","붕어빵","와플","마카롱","아이스크림","팥빙수","김치찌개","된장찌개","샌드위치","탕수육",
+"순대","어묵","김치전","해물파전","닭갈비","부대찌개","마라탕","쌀국수","우동","짜장면",
+"짬뽕","갈비탕","육개장","떡국","족발","보쌈","크로플","도넛","초콜릿","젤리"
+],
+"동물": [
+"강아지","고양이","호랑이","사자","코끼리","기린","원숭이","판다","펭귄","돌고래",
+"상어","악어","토끼","햄스터","다람쥐","여우","늑대","캥거루","고슴도치","코알라",
+"얼룩말","낙타","사슴","고래","문어","오징어","해파리","거북이","앵무새","독수리",
+"부엉이","공작새","플라밍고","수달","라쿤","미어캣","하이에나","두더지","박쥐","이구아나"
+],
+"장소": [
+"학교","병원","도서관","놀이공원","영화관","동물원","수족관","편의점","백화점","공항",
+"기차역","경찰서","소방서","미술관","박물관","해수욕장","캠핑장","식당","카페","경기장",
+"놀이방","노래방","PC방","찜질방","미용실","약국","우체국","은행","시장","마트",
+"주유소","세탁소","빵집","서점","헬스장","수영장","스키장","식물원","전망대","휴게소"
+],
+"물건": [
+"휴대폰","노트북","이어폰","텔레비전","냉장고","선풍기","청소기","시계","우산","안경",
+"지갑","가방","연필","지우개","거울","베개","인형","카메라","리모컨","헤드폰",
+"키보드","마우스","충전기","보조배터리","손전등","계산기","스피커","프린터","가습기","다리미",
+"전자레인지","토스터기","믹서기","드라이기","체중계","줄자","망원경","돋보기","캐리어","텀블러"
+],
+"직업": [
+"의사","간호사","경찰관","소방관","요리사","선생님","가수","배우","운동선수","화가",
+"작가","기자","변호사","판사","과학자","건축가","프로그래머","디자이너","아나운서","승무원",
+"약사","치과의사","수의사","검사","외교관","대통령","국회의원","경제학자","은행원","회계사",
+"사진작가","모델","성우","작곡가","작사가","웹툰작가","유튜버","소믈리에","조향사","목수"
+],
+"스포츠": [
+"축구","야구","농구","배구","탁구","테니스","배드민턴","골프","수영","양궁",
+"펜싱","복싱","레슬링","태권도","유도","스키","스노보드","피겨스케이팅","마라톤","볼링",
+"럭비","핸드볼","크리켓","하키","당구","스쿼시","클라이밍","서핑","스케이트보드","다이빙",
+"승마","카누","카약","철인3종경기","역도","체조","씨름","줄넘기","컬링","사격"
+]
+};
+
+let players = 6;
+let liars = 1;
+let selectedTopic = "음식";
+let selectedVersion = "liar";
+let secretWord = "";
+let spyWord = "";
+let liarPlayers = [];
+let currentPlayer = 0;
+let wordRevealed = false;
+
+function showPage(pageId) {
+    document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+    document.getElementById(pageId).classList.add("active");
+}
+
+function selectVersion(version) {
+    selectedVersion = version;
+    document.getElementById("liarVersionBtn").classList.toggle("selected", version === "liar");
+    document.getElementById("spyVersionBtn").classList.toggle("selected", version === "spy");
+}
+
+function changePlayers(amount) {
+    players = Math.max(3, Math.min(15, players + amount));
+    if (liars >= players) liars = players - 1;
+    updateCounters();
+}
+
+function changeLiars(amount) {
+    liars = Math.max(1, Math.min(players - 1, liars + amount));
+    updateCounters();
+}
+
+function updateCounters() {
+    document.getElementById("playerCount").textContent = players;
+    document.getElementById("liarCount").textContent = liars;
+}
+
+function goToTopics() {
+    renderTopics();
+    showPage("topicPage");
+}
+
+function renderTopics() {
+    const grid = document.getElementById("topicGrid");
+    grid.innerHTML = "";
+
+    Object.keys(topics).forEach(topic => {
+        const button = document.createElement("button");
+        button.className = "topic-card";
+        button.textContent = topic;
+
+        if (selectedTopic === topic) button.classList.add("selected");
+
+        button.onclick = () => {
+            selectedTopic = topic;
+            renderTopics();
+        };
+
+        grid.appendChild(button);
+    });
+}
+
+/* 배열을 무작위로 섞는 함수 */
+function shuffleArray(array) {
+    const shuffled = [...array];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
+}
+
+/* 게임 시작 및 라이어 무작위 배정 */
+function startGame() {
+    const words = topics[selectedTopic];
+
+    secretWord = words[Math.floor(Math.random() * words.length)];
+
+    if (selectedVersion === "spy") {
+        const differentWords = words.filter(word => word !== secretWord);
+        spyWord = differentWords[Math.floor(Math.random() * differentWords.length)];
+    } else {
+        spyWord = "";
+    }
+
+    // 플레이어 번호 전체를 무작위로 섞고 앞에서부터 라이어 수만큼 선택
+    const playerNumbers = Array.from(
+        { length: players },
+        (_, index) => index + 1
+    );
+
+    const shuffledPlayers = shuffleArray(playerNumbers);
+    liarPlayers = shuffledPlayers.slice(0, liars);
+
+    currentPlayer = 0;
+    showCurrentPlayer();
+    showPage("wordPage");
+}
+
+function showCurrentPlayer() {
+    document.getElementById("currentPlayerText").textContent =
+        `${currentPlayer + 1}번 플레이어`;
+
+    document.getElementById("revealInstruction").style.display = "block";
+    document.getElementById("revealContent").classList.remove("visible");
+    document.getElementById("nextPlayerBtn").disabled = true;
+
+    wordRevealed = false;
+}
+
+function revealWord() {
+    if (wordRevealed) return;
+
+    const isSpecial = liarPlayers.includes(currentPlayer + 1);
+
+    document.getElementById("revealInstruction").style.display = "none";
+
+    if (isSpecial && selectedVersion === "liar") {
+        document.getElementById("revealRole").textContent = "당신은 라이어입니다!";
+        document.getElementById("revealWord").textContent = "라이어";
+    } else {
+        document.getElementById("revealRole").textContent = "당신의 제시어";
+        document.getElementById("revealWord").textContent =
+            (isSpecial && selectedVersion === "spy") ? spyWord : secretWord;
+    }
+
+    document.getElementById("revealContent").classList.add("visible");
+    document.getElementById("nextPlayerBtn").disabled = false;
+    wordRevealed = true;
+}
+
+function nextPlayer() {
+    currentPlayer++;
+
+    if (currentPlayer >= players) {
+        showPage("allDonePage");
+    } else {
+        showCurrentPlayer();
+    }
+}
+
+function foundLiar() {
+    const words = shuffleArray(topics[selectedTopic]);
+    const choiceList = document.getElementById("choiceList");
+    choiceList.innerHTML = "";
+
+    words.forEach(word => {
+        const button = document.createElement("button");
+        button.className = "choice-btn";
+        button.textContent = word;
+        button.onclick = () => checkAnswer(word);
+        choiceList.appendChild(button);
+    });
+
+    showPage("guessPage");
+}
+
+function notFoundLiar() {
+    showResult(
+        "라이어를 찾지 못했습니다",
+        "라이어가 제시어를 맞힐 기회 없이 게임이 끝났습니다.",
+        "실제 제시어",
+        secretWord
+    );
+}
+
+function checkAnswer(answer) {
+    if (answer === secretWord) {
+        showResult(
+            "정답입니다!",
+            "라이어가 제시어를 맞혔습니다.",
+            "실제 제시어",
+            secretWord
+        );
+    } else {
+        showResult(
+            "틀렸습니다!",
+            "라이어가 제시어를 맞히지 못했습니다.",
+            "실제 제시어",
+            secretWord
+        );
+    }
+}
+
+function showResult(title, description, message, word) {
+    document.getElementById("resultTitle").textContent = title;
+    document.getElementById("resultDescription").textContent = description;
+    document.getElementById("resultWord").textContent = word;
+    document.getElementById("resultMessage").textContent = message;
+    showPage("resultPage");
+}
+
+function newGame() {
+    players = 6;
+    liars = 1;
+    selectedTopic = "음식";
+    selectedVersion = "liar";
+
+    secretWord = "";
+    spyWord = "";
+    liarPlayers = [];
+    currentPlayer = 0;
+
+    updateCounters();
+    selectVersion("liar");
+    showPage("setupPage");
+}
+</script>
+
+</body>
+</html>
